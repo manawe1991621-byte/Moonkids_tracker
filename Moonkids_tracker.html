@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>نجومي اليومية 🌟</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --g1:#43A047;--g2:#2E7D32;--g3:#E8F5E9;
+  --b1:#1E88E5;--b2:#1565C0;--b3:#E3F2FD;
+  --o1:#FB8C00;--o2:#E65100;--o3:#FFF3E0;
+  --p1:#8E24AA;--p2:#4A148C;--p3:#F3E5F5;
+  --r1:#E53935;--r2:#B71C1C;--r3:#FFEBEE;
+  --t1:#00897B;--t2:#004D40;--t3:#E0F2F1;
+  --gold:#FFD600;--lgold:#FFFDE7;
+  --bg:#FAFAFA;--card:#fff;--text:#212121;--text2:#757575;--text3:#BDBDBD;
+  --border:#E0E0E0;--r:16px;--rsm:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden}
+
+/* ===== WELCOME ===== */
+.welcome{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:0 20px 100px;background:linear-gradient(160deg,#E8F5E9 0%,#E3F2FD 50%,#F3E5F5 100%)}
+.w-hero{width:100%;max-width:420px;background:linear-gradient(135deg,#43A047,#1E88E5);border-radius:0 0 40px 40px;padding:60px 30px 40px;text-align:center;margin-bottom:24px}
+.w-hero-emoji{font-size:64px;display:block;margin-bottom:12px}
+.w-hero h1{font-size:28px;font-weight:800;color:#fff;margin-bottom:6px}
+.w-hero p{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.5}
+.w-section-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px;width:100%;max-width:420px;text-align:right}
+.names-wrap{width:100%;max-width:420px;margin-bottom:20px}
+.names-scroll{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.name-btn{padding:14px 8px;border-radius:var(--rsm);border:2px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.name-btn .n-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;margin-bottom:2px}
+.name-btn.sel{border-color:var(--g1);background:var(--g3);color:var(--g2)}
+.name-btn.sel .n-avatar{background:var(--g1)!important}
+.add-wrap{width:100%;max-width:420px;margin-bottom:20px;display:flex;gap:10px}
+.add-wrap input{flex:1;padding:14px 16px;border-radius:var(--rsm);border:2px solid var(--border);background:var(--card);color:var(--text);font-size:15px;direction:rtl;outline:none}
+.add-wrap input:focus{border-color:var(--g1)}
+.add-wrap button{padding:14px 18px;border-radius:var(--rsm);border:none;background:var(--g1);color:#fff;font-size:20px;cursor:pointer;font-weight:700}
+.btn-start{width:100%;max-width:420px;padding:18px;border-radius:var(--r);border:none;font-size:17px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--g1),var(--b1));color:#fff;letter-spacing:.02em}
+.btn-start:disabled{background:var(--border);color:var(--text3)}
+
+/* ===== APP WRAPPER ===== */
+.app{display:none;min-height:100dvh;flex-direction:column}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#43A047,#1E88E5);padding:calc(env(safe-area-inset-top) + 16px) 20px 20px;display:flex;align-items:center;justify-content:space-between}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.hdr-avatar{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;flex-shrink:0}
+.hdr-name{font-size:17px;font-weight:800;color:#fff}
+.hdr-date{font-size:12px;color:rgba(255,255,255,0.8);margin-top:1px}
+.hdr-switch{background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+
+/* SCORE BANNER */
+.score-banner{background:linear-gradient(135deg,#FFD600,#FB8C00);margin:0 16px;border-radius:var(--r);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-top:-12px;position:relative;z-index:1}
+.sb-left{color:#fff}
+.sb-label{font-size:12px;font-weight:600;opacity:.9}
+.sb-score{font-size:32px;font-weight:900;line-height:1}
+.sb-right{font-size:40px}
+
+/* SCREEN CONTENT */
+.screens{flex:1;overflow-y:auto;padding:16px 16px calc(80px + env(safe-area-inset-bottom))}
+
+/* SECTION CARDS */
+.sect{background:var(--card);border-radius:var(--r);margin-bottom:14px;overflow:hidden;border:1px solid var(--border)}
+.sect-hdr{padding:14px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.sect-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sect-title{font-size:15px;font-weight:800;flex:1}
+.sect-pts{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:var(--g3);color:var(--g2)}
+.sect-body{padding:14px 16px}
+
+/* CHECK ITEMS */
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.chk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border-radius:var(--rsm);border:2px solid var(--border);background:var(--bg);cursor:pointer;transition:all .15s;user-select:none;text-align:center}
+.chk-icon{font-size:24px;line-height:1}
+.chk-label{font-size:12px;font-weight:600;color:var(--text2);line-height:1.3}
+.chk-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:2px;transition:all .15s}
+.chk.on{border-color:var(--g1);background:var(--g3)}
+.chk.on .chk-label{color:var(--g2)}
+.chk.on .chk-check{background:var(--g1);border-color:var(--g1);color:#fff}
+
+/* SLIDER */
+.sl{margin-bottom:14px}
+.sl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sl-title{font-size:13px;font-weight:700;color:var(--text)}
+.sl-val{font-size:18px;font-weight:800;color:var(--g1);min-width:30px;text-align:center}
+input[type=range]{width:100%;height:6px;accent-color:var(--g1);border-radius:3px}
+.sl-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:2px}
+
+/* SELECT */
+select{width:100%;padding:12px 14px;border-radius:var(--rsm);border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;direction:rtl;font-weight:600;margin-top:4px}
+
+/* TEXTAREA */
+textarea{width:100%;padding:12px 14px;border-radius:var(--rsm);border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;direction:rtl;font-family:inherit;resize:none;margin-top:4px}
+textarea:focus,select:focus,input:focus{border-color:var(--g1);outline:none}
+
+/* SAVE BTN */
+.save-btn{width:100%;padding:18px;border-radius:var(--r);border:none;background:linear-gradient(135deg,var(--g1),var(--b1));color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:4px;letter-spacing:.02em}
+
+/* BOTTOM NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:2px solid var(--border);display:none;z-index:999;padding-bottom:env(safe-area-inset-bottom)}
+.nav-inner{display:flex}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 8px;gap:3px;border:none;background:none;cursor:pointer;color:var(--text3);font-size:10px;font-weight:700;min-height:60px}
+.nav-btn .nb-icon{font-size:24px;line-height:1}
+.nav-btn.active{color:var(--g1)}
+.nav-btn.active .nb-icon{transform:scale(1.1)}
+
+/* STATS */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.metric-card{background:var(--card);border-radius:var(--r);padding:16px 14px;border:1px solid var(--border);text-align:center}
+.mc-icon{font-size:28px;margin-bottom:6px}
+.mc-val{font-size:26px;font-weight:800;color:var(--g1)}
+.mc-lbl{font-size:11px;color:var(--text2);font-weight:600;margin-top:2px}
+.chart-card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--border);margin-bottom:14px}
+.chart-title{font-size:13px;font-weight:700;color:var(--text2);margin-bottom:12px;text-align:right}
+.chart-wrap{position:relative;width:100%;height:180px}
+.ins-card{border-radius:var(--rsm);padding:12px 14px;font-size:13px;font-weight:600;margin-bottom:8px;border-right:4px solid;line-height:1.6;text-align:right}
+.ig{background:var(--g3);border-color:var(--g1);color:var(--g2)}
+.iw{background:var(--o3);border-color:var(--o1);color:var(--o2)}
+.ii{background:var(--p3);border-color:var(--p1);color:var(--p2)}
+
+/* LEADERBOARD */
+.lb-card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--border);margin-bottom:14px}
+.lb-title{font-size:14px;font-weight:800;margin-bottom:14px;text-align:right;color:var(--text)}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.lb-row:last-child{border-bottom:none}
+.lb-medal{font-size:24px;width:32px;text-align:center;flex-shrink:0}
+.lb-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.lb-name{flex:1;font-size:14px;font-weight:700;text-align:right}
+.lb-score{font-size:18px;font-weight:800;color:var(--g1)}
+.lb-pts{font-size:10px;color:var(--text3);font-weight:600}
+
+/* HISTORY */
+.hist-card{background:var(--card);border-radius:var(--r);padding:14px 16px;border:1px solid var(--border);margin-bottom:10px}
+.hc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.hc-date{font-size:12px;color:var(--text2);font-weight:600}
+.hc-score{padding:4px 12px;border-radius:20px;font-size:13px;font-weight:800}
+.hsg{background:var(--g3);color:var(--g2)}
+.hsa{background:var(--o3);color:var(--o2)}
+.hsp{background:var(--p3);color:var(--p2)}
+.hc-stats{display:flex;gap:16px;font-size:13px;flex-wrap:wrap}
+.hc-stat{display:flex;align-items:center;gap:4px}
+.hc-note{font-size:12px;color:var(--text2);margin-top:6px;font-style:italic;border-right:3px solid var(--border);padding-right:8px}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-icon{font-size:56px;margin-bottom:12px}
+.empty p{font-size:14px;line-height:1.6;font-weight:600}
+
+/* TOAST */
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 80px);left:50%;transform:translateX(-50%);background:#212121;color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9999;white-space:nowrap;direction:rtl}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ===== WELCOME ===== -->
+<div class="welcome" id="welcome">
+  <div class="w-hero">
+    <span class="w-hero-emoji">🌟</span>
+    <h1>نجومي اليومية</h1>
+    <p>سجّل إنجازاتك اليومية وتنافس مع أصدقائك</p>
+  </div>
+
+  <div class="w-section-title">اختر اسمك 👇</div>
+  <div class="names-wrap">
+    <div class="names-scroll" id="names-grid"></div>
+  </div>
+
+  <div class="w-section-title">اسم جديد؟ أضفه هنا ✨</div>
+  <div class="add-wrap">
+    <input type="text" id="new-name" placeholder="اكتب اسمك..." maxlength="12">
+    <button onclick="addName()">+</button>
+  </div>
+
+  <button class="btn-start" id="btn-start" onclick="startApp()" disabled>
+    ابدأ رحلتي 🚀
+  </button>
+</div>
+
+<!-- ===== APP ===== -->
+<div class="app" id="app">
+
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-avatar" id="hdr-avatar">؟</div>
+      <div>
+        <div class="hdr-name" id="hdr-name">—</div>
+        <div class="hdr-date" id="hdr-date">—</div>
+      </div>
+    </div>
+    <button class="hdr-switch" onclick="switchUser()">تغيير ↩</button>
+  </div>
+
+  <div class="score-banner">
+    <div class="sb-left">
+      <div class="sb-label">نقاطي اليوم</div>
+      <div class="sb-score" id="live-score">0</div>
+    </div>
+    <div class="sb-right">⭐</div>
+  </div>
+
+  <!-- SCREENS WRAPPER -->
+  <div class="screens" id="main-screens">
+
+    <!-- CHECK-IN -->
+    <div id="s-checkin" class="screen-view">
+
+      <!-- PRAYERS -->
+      <div class="sect">
+        <div class="sect-hdr">
+          <div class="sect-icon" style="background:#FFF3E0">🕌</div>
+          <div class="sect-title">الصلوات الخمس</div>
+          <span class="sect-pts">+10 نقاط/صلاة</span>
+        </div>
+        <div class="sect-body">
+          <div class="checks">
+            <div class="chk" data-v="fajr" data-pts="10" onclick="tc(this)">
+              <span class="chk-icon">🌙</span>
+              <span class="chk-label">الفجر</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="duhr" data-pts="10" onclick="tc(this)">
+              <span class="chk-icon">☀️</span>
+              <span class="chk-label">الظهر</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="asr" data-pts="10" onclick="tc(this)">
+              <span class="chk-icon">🌤️</span>
+              <span class="chk-label">العصر</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="mghb" data-pts="10" onclick="tc(this)">
+              <span class="chk-icon">🌇</span>
+              <span class="chk-label">المغرب</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="isha" data-pts="10" onclick="tc(this)">
+              <span class="chk-icon">🌃</span>
+              <span class="chk-label">العشاء</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="athkar" data-pts="5" onclick="tc(this)">
+              <span class="chk-icon">📿</span>
+              <span class="chk-label">أذكار الصباح والمساء</span>
+              <div class="chk-check"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QURAN -->
+      <div class="sect">
+        <div class="sect-hdr">
+          <div class="sect-icon" style="background:#E8F5E9">📖</div>
+          <div class="sect-title">القرآن الكريم</div>
+          <span class="sect-pts">+15 نقطة</span>
+        </div>
+        <div class="sect-body">
+          <div class="checks">
+            <div class="chk" data-v="quran" data-pts="10" onclick="tc(this)">
+              <span class="chk-icon">📖</span>
+              <span class="chk-label">قرأت ورد اليوم</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="hifz" data-pts="15" onclick="tc(this)">
+              <span class="chk-icon">🧠</span>
+              <span class="chk-label">راجعت حفظي</span>
+              <div class="chk-check"></div>
+            </div>
+          </div>
+          <div class="sl" style="margin-top:8px">
+            <div class="sl-top">
+              <span class="sl-val" id="vq">5</span>
+              <span class="sl-title">كم آية قرأت اليوم؟</span>
+            </div>
+            <input type="range" min="0" max="50" value="5" step="5" id="qayat" oninput="sv(this,'vq');calcScore()">
+            <div class="sl-ends"><span>0</span><span>50+ آية</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCHOOL -->
+      <div class="sect">
+        <div class="sect-hdr">
+          <div class="sect-icon" style="background:#E3F2FD">🎒</div>
+          <div class="sect-title">المدرسة والتعلم</div>
+          <span class="sect-pts">+8 نقاط</span>
+        </div>
+        <div class="sect-body">
+          <div class="checks">
+            <div class="chk" data-v="hw" data-pts="8" onclick="tc(this)">
+              <span class="chk-icon">✏️</span>
+              <span class="chk-label">الواجبات كاملة</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="study" data-pts="6" onclick="tc(this)">
+              <span class="chk-icon">📚</span>
+              <span class="chk-label">ذاكرت 30+ دقيقة</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="read" data-pts="5" onclick="tc(this)">
+              <span class="chk-icon">📕</span>
+              <span class="chk-label">قرأت كتاباً</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="newskill" data-pts="8" onclick="tc(this)">
+              <span class="chk-icon">💡</span>
+              <span class="chk-label">تعلمت شيئاً جديداً</span>
+              <div class="chk-check"></div>
+            </div>
+          </div>
+          <div class="sl" style="margin-top:4px">
+            <div class="sl-top">
+              <span class="sl-val" id="vf">3</span>
+              <span class="sl-title">مستوى تركيزي في الدراسة</span>
+            </div>
+            <input type="range" min="1" max="5" value="3" step="1" id="focus" oninput="sv(this,'vf')">
+            <div class="sl-ends"><span>😴 ضعيف</span><span>🔥 ممتاز</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <div class="sect">
+        <div class="sect-hdr">
+          <div class="sect-icon" style="background:#F3E5F5">🏠</div>
+          <div class="sect-title">البيت والعائلة</div>
+          <span class="sect-pts">+5 نقاط</span>
+        </div>
+        <div class="sect-body">
+          <div class="checks">
+            <div class="chk" data-v="room" data-pts="4" onclick="tc(this)">
+              <span class="chk-icon">🛏️</span>
+              <span class="chk-label">رتبت غرفتي</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="help" data-pts="5" onclick="tc(this)">
+              <span class="chk-icon">🤝</span>
+              <span class="chk-label">ساعدت في البيت</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="manners" data-pts="4" onclick="tc(this)">
+              <span class="chk-icon">😊</span>
+              <span class="chk-label">أخلاق وأدب</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="family" data-pts="4" onclick="tc(this)">
+              <span class="chk-icon">❤️</span>
+              <span class="chk-label">وقت مع العائلة</span>
+              <div class="chk-check"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEALTH -->
+      <div class="sect">
+        <div class="sect-hdr">
+          <div class="sect-icon" style="background:#E0F2F1">💪</div>
+          <div class="sect-title">الصحة والرياضة</div>
+          <span class="sect-pts">+8 نقاط</span>
+        </div>
+        <div class="sect-body">
+          <div class="checks">
+            <div class="chk" data-v="sport" data-pts="8" onclick="tc(this)">
+              <span class="chk-icon">⚽</span>
+              <span class="chk-label">مارست رياضة</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="water" data-pts="3" onclick="tc(this)">
+              <span class="chk-icon">💧</span>
+              <span class="chk-label">شربت ماء كافي</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="nosugar" data-pts="3" onclick="tc(this)">
+              <span class="chk-icon">🥗</span>
+              <span class="chk-label">أكلت صحي</span>
+              <div class="chk-check"></div>
+            </div>
+            <div class="chk" data-v="sleep" data-pts="4" onclick="tc(this)">
+              <span class="chk-icon">😴</span>
+              <span class="chk-label">نمت في وقتي</span>
+              <div class="chk-check"></div>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px">نوع الرياضة اليوم</div>
+            <select id="sport-type">
+              <option value="none">لا يوجد رياضة اليوم</option>
+              <option value="football">⚽ كرة القدم</option>
+              <option value="swim">🏊 سباحة</option>
+              <option value="run">🏃 جري أو مشي</option>
+              <option value="bike">🚴 دراجة</option>
+              <option value="basket">🏀 كرة السلة</option>
+              <option value="gym">🏋️ رياضة منزلية</option>
+              <option value="other">🎯 رياضة أخرى</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREENS -->
+      <div class="sect">
+        <div class="sect-hdr">
+          <div class="sect-icon" style="background:#FFEBEE">📱</div>
+          <div class="sect-title">وقت الشاشات</div>
+          <span class="sect-pts" style="background:#FFEBEE;color:#C62828">تحدي!</span>
+        </div>
+        <div class="sect-body">
+          <div class="sl">
+            <div class="sl-top">
+              <span class="sl-val" id="vs">1</span>
+              <span class="sl-title">كم ساعة أمام الشاشة اليوم؟</span>
+            </div>
+            <input type="range" min="0" max="6" value="1" step="0.5" id="screen" oninput="sv(this,'vs');calcScore()">
+            <div class="sl-ends"><span>0 ⭐</span><span>6+ ساعات</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOOD -->
+      <div class="sect">
+        <div class="sect-hdr">
+          <div class="sect-icon" style="background:#FFF9C4">😊</div>
+          <div class="sect-title">مزاجي ويومي</div>
+        </div>
+        <div class="sect-body">
+          <div class="sl">
+            <div class="sl-top">
+              <span class="sl-val" id="vm">😊</span>
+              <span class="sl-title">كيف مزاجك اليوم؟</span>
+            </div>
+            <input type="range" min="1" max="5" value="3" step="1" id="mood" oninput="updMood(this.value)">
+            <div class="sl-ends"><span>😔 سيء</span><span>🤩 رائع!</span></div>
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px">✨ أفضل شيء فعلته اليوم</div>
+          <textarea id="best" rows="2" placeholder="اكتب هنا..."></textarea>
+          <div style="font-size:13px;font-weight:700;margin:10px 0 6px">🎯 ماذا ستحسن غداً؟</div>
+          <textarea id="improve" rows="2" placeholder="اكتب هنا..."></textarea>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveEntry()">💾 احفظ يومي وأضف نقاطي!</button>
+
+    </div>
+
+    <!-- STATS -->
+    <div id="s-stats" class="screen-view" style="display:none">
+      <div id="stats-inner"><div class="empty"><div class="empty-icon">📊</div><p>أكمل 3 أيام على الأقل<br>لترى تحليلك الشخصي!</p></div></div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="s-lb" class="screen-view" style="display:none">
+      <div id="lb-inner"><div class="empty"><div class="empty-icon">🏆</div><p>سجّل أيامك وتنافس<br>مع بقية الأبناء!</p></div></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="s-hist" class="screen-view" style="display:none">
+      <div id="hist-inner"><div class="empty"><div class="empty-icon">📅</div><p>لا يوجد سجل بعد<br>ابدأ اليوم!</p></div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-target="checkin">
+      <span class="nb-icon">📝</span>يومي
+    </button>
+    <button class="nav-btn" data-target="stats">
+      <span class="nb-icon">📊</span>تحليلي
+    </button>
+    <button class="nav-btn" data-target="lb">
+      <span class="nb-icon">🏆</span>ترتيب
+    </button>
+    <button class="nav-btn" data-target="hist">
+      <span class="nb-icon">📅</span>سجلي
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const NK='nm_names_v1', EK='nm_entries_v1';
+const COLORS=['#E53935','#8E24AA','#1E88E5','#00897B','#FB8C00','#43A047','#F57F17','#D81B60','#3949AB','#00ACC1','#7CB342','#6D4C41','#546E7A','#EC407A','#5E35B1','#039BE5','#00E676','#FF7043'];
+const MOODS={1:'😔',2:'😕',3:'😊',4:'😄',5:'🤩'};
+const MEDALS=['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣','7️⃣','8️⃣','9️⃣','🔟'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DEFAULT_NAMES=['مهرة','علي','صوفيا','سارة','مريم','خالد','زيد','زينة','زياد','زين','ليلى','سونيا','خولة','ثريا','عنود','منى','ماريا','ريتاج','لولوة','بيلا'];
+
+let currentUser=null;
+let sCharts={};
+
+function getNames(){try{return JSON.parse(localStorage.getItem(NK)||'null')||[...DEFAULT_NAMES]}catch(e){return[...DEFAULT_NAMES]}}
+function saveNames(n){try{localStorage.setItem(NK,JSON.stringify(n))}catch(e){}}
+function getEntries(){try{return JSON.parse(localStorage.getItem(EK)||'{}')}catch(e){return{}}}
+function saveEntries(e){try{localStorage.setItem(EK,JSON.stringify(e))}catch(e){}}
+const today=()=>new Date().toISOString().slice(0,10);
+
+function getColor(name){
+  const names=getNames();
+  const idx=names.indexOf(name);
+  return COLORS[idx%COLORS.length]||'#43A047';
+}
+
+function getInitial(name){ return name ? name[0] : '؟'; }
+
+function renderWelcome(){
+  const names=getNames();
+  const grid=document.getElementById('names-grid');
+  grid.innerHTML=names.map((n,i)=>{
+    const color=COLORS[i%COLORS.length];
+    const sel=currentUser===n;
+    return `<div class="name-btn${sel?' sel':''}" onclick="selName('${n}')">
+      <div class="n-avatar" style="background:${sel?'var(--g1)':color}">${getInitial(n)}</div>
+      <span>${n}</span>
+    </div>`;
+  }).join('');
+}
+
+function selName(n){
+  currentUser=n;
+  renderWelcome();
+  document.getElementById('btn-start').disabled=false;
+}
+
+function addName(){
+  const inp=document.getElementById('new-name');
+  const name=inp.value.trim();
+  if(!name) return;
+  const names=getNames();
+  if(!names.includes(name)){names.push(name);saveNames(names);}
+  inp.value='';
+  selName(name);
+  renderWelcome();
+}
+
+function startApp(){
+  if(!currentUser) return;
+  localStorage.setItem('nm_current',currentUser);
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('main-nav').style.display='block';
+  const now=new Date();
+  document.getElementById('hdr-name').textContent='أهلاً '+currentUser+' 👋';
+  document.getElementById('hdr-date').textContent=DAYS[now.getDay()]+' · '+now.getDate()+' '+MONTHS[now.getMonth()];
+  const color=getColor(currentUser);
+  document.getElementById('hdr-avatar').style.background=color;
+  document.getElementById('hdr-avatar').textContent=getInitial(currentUser);
+  calcScore();
+}
+
+function switchUser(){
+  currentUser=null;
+  document.getElementById('welcome').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('main-nav').style.display='none';
+  document.getElementById('btn-start').disabled=true;
+  renderWelcome();
+  goTo('checkin');
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  renderWelcome();
+  const saved=localStorage.getItem('nm_current');
+  if(saved){currentUser=saved;selName(saved);}
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    ['click','touchend'].forEach(ev=>{
+      btn.addEventListener(ev,function(e){
+        e.preventDefault();e.stopPropagation();
+        goTo(btn.getAttribute('data-target'));
+      });
+    });
+  });
+});
+
+function goTo(id){
+  document.querySelectorAll('.screen-view').forEach(s=>s.style.display='none');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const scr=document.getElementById('s-'+id);
+  if(scr) scr.style.display='block';
+  const btn=document.querySelector('[data-target="'+id+'"]');
+  if(btn) btn.classList.add('active');
+  if(id==='stats') renderStats();
+  if(id==='lb') renderLB();
+  if(id==='hist') renderHist();
+  document.getElementById('main-screens').scrollTop=0;
+}
+
+function sv(el,id){document.getElementById(id).textContent=parseFloat(el.value).toFixed(el.step==='0.5'?1:0);}
+function updMood(v){document.getElementById('vm').textContent=MOODS[v]||'😊';}
+
+function tc(el){
+  el.classList.toggle('on');
+  const c=el.querySelector('.chk-check');
+  c.textContent=el.classList.contains('on')?'✓':'';
+  calcScore();
+}
+
+function calcScore(){
+  let s=0;
+  document.querySelectorAll('#s-checkin .chk.on').forEach(el=>{s+=parseInt(el.dataset.pts||0);});
+  const screen=parseFloat(document.getElementById('screen')?.value||1);
+  if(screen<=1) s+=8;
+  else if(screen<=2) s+=4;
+  const q=parseInt(document.getElementById('qayat')?.value||0);
+  s+=Math.floor(q/10)*2;
+  document.getElementById('live-score').textContent=s;
+  return s;
+}
+
+function saveEntry(){
+  const acts=[...document.querySelectorAll('#s-checkin .chk.on')].map(e=>e.dataset.v).filter(Boolean);
+  const score=calcScore();
+  const entry={
+    date:today(),ts:Date.now(),user:currentUser,acts,score,
+    prayers:acts.filter(a=>['fajr','duhr','asr','mghb','isha'].includes(a)).length,
+    qayat:parseInt(document.getElementById('qayat').value||0),
+    focus:parseInt(document.getElementById('focus').value||3),
+    mood:parseInt(document.getElementById('mood').value||3),
+    screen:parseFloat(document.getElementById('screen').value||1),
+    sportType:document.getElementById('sport-type').value,
+    best:document.getElementById('best').value.trim(),
+    improve:document.getElementById('improve').value.trim(),
+  };
+  const all=getEntries();
+  if(!all[currentUser]) all[currentUser]=[];
+  const idx=all[currentUser].findIndex(e=>e.date===today());
+  if(idx>=0) all[currentUser][idx]=entry; else all[currentUser].push(entry);
+  all[currentUser].sort((a,b)=>a.date.localeCompare(b.date));
+  saveEntries(all);
+  toast('🌟 تم الحفظ! نقاطك اليوم: '+score);
+  document.querySelectorAll('#s-checkin .chk.on').forEach(e=>{e.classList.remove('on');e.querySelector('.chk-check').textContent='';});
+  ['best','improve'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('live-score').textContent='0';
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function renderStats(){
+  const all=getEntries();
+  const mine=(all[currentUser]||[]).slice(-7);
+  const si=document.getElementById('stats-inner');
+  if(mine.length<3){si.innerHTML='<div class="empty"><div class="empty-icon">📊</div><p>أكمل 3 أيام على الأقل<br>لترى تحليلك!</p></div>';return;}
+  const avgScore=Math.round(mine.reduce((s,e)=>s+(e.score||0),0)/mine.length);
+  const avgPrayers=+(mine.reduce((s,e)=>s+(e.prayers||0),0)/mine.length).toFixed(1);
+  const avgMood=Math.round(mine.reduce((s,e)=>s+(e.mood||3),0)/mine.length);
+  const labels=mine.map(e=>e.date.slice(5));
+  Object.values(sCharts).forEach(c=>{try{c.destroy()}catch(e){}});sCharts={};
+  const color=getColor(currentUser);
+  si.innerHTML=`
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="mc-icon">⭐</div><div class="mc-val">${avgScore}</div><div class="mc-lbl">متوسط النقاط</div></div>
+      <div class="metric-card"><div class="mc-icon">🕌</div><div class="mc-val">${avgPrayers}/5</div><div class="mc-lbl">متوسط الصلوات</div></div>
+      <div class="metric-card"><div class="mc-icon">${MOODS[avgMood]||'😊'}</div><div class="mc-val">${avgMood}/5</div><div class="mc-lbl">متوسط المزاج</div></div>
+      <div class="metric-card"><div class="mc-icon">📅</div><div class="mc-val">${mine.length}</div><div class="mc-lbl">أيام مسجّلة</div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">⭐ نقاطي آخر 7 أيام</div>
+      <div class="chart-wrap"><canvas id="cScore"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🕌 الصلوات والمزاج</div>
+      <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;color:var(--text2)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#43A047;display:inline-block"></span>الصلوات</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#FB8C00;display:inline-block"></span>المزاج</span>
+      </div>
+      <div class="chart-wrap"><canvas id="cPM"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">💡 تحليل أسبوعك</div>
+      ${genInsights(mine,avgScore,avgPrayers)}
+    </div>
+  `;
+  sCharts.score=new Chart(document.getElementById('cScore'),{type:'bar',data:{labels,datasets:[{data:mine.map(e=>e.score||0),backgroundColor:color+'33',borderColor:color,borderWidth:2,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(0,0,0,0.04)'},ticks:{stepSize:20}}}}});
+  sCharts.pm=new Chart(document.getElementById('cPM'),{type:'line',data:{labels,datasets:[{data:mine.map(e=>e.prayers||0),borderColor:'#43A047',fill:false,tension:.4,pointBackgroundColor:'#43A047',pointRadius:5},{data:mine.map(e=>e.mood||3),borderColor:'#FB8C00',fill:false,tension:.4,borderDash:[5,3],pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:5,ticks:{stepSize:1},grid:{color:'rgba(0,0,0,0.04)'}}}}});
+}
+
+function genInsights(mine,avgScore,avgPrayers){
+  let h='';
+  if(avgPrayers>=4.5) h+=`<div class="ins-card ig">ماشاء الله! محافظة رائعة على الصلوات هذا الأسبوع 🕌</div>`;
+  else if(avgPrayers<3) h+=`<div class="ins-card iw">الصلوات تحتاج اهتمام — ضع تنبيهاً لكل صلاة ⏰</div>`;
+  if(avgScore>=60) h+=`<div class="ins-card ig">أداء ممتاز! أنت في المسار الصحيح 🌟</div>`;
+  else if(avgScore<25) h+=`<div class="ins-card iw">أسبوع صعب — الغد فرصة جديدة! 💪</div>`;
+  const sportDays=mine.filter(e=>(e.acts||[]).includes('sport')).length;
+  if(sportDays>=4) h+=`<div class="ins-card ig">رياضة ${sportDays} من ${mine.length} أيام — جسم صحي! ⚽</div>`;
+  const screenAvg=+(mine.reduce((s,e)=>s+(+e.screen||1),0)/mine.length).toFixed(1);
+  if(screenAvg>3) h+=`<div class="ins-card iw">الشاشات ${screenAvg} ساعة يومياً — حاول التقليل 📱</div>`;
+  if(!h) h=`<div class="ins-card ii">أكمل أسبوعاً كاملاً لرؤية تحليل أعمق 📊</div>`;
+  return h;
+}
+
+function renderLB(){
+  const all=getEntries();
+  const now=new Date();
+  const weekStart=new Date(now);weekStart.setDate(now.getDate()-now.getDay());
+  const weekStr=weekStart.toISOString().slice(0,10);
+  const weekScores={},allScores={};
+  Object.entries(all).forEach(([name,entries])=>{
+    weekScores[name]=entries.filter(e=>e.date>=weekStr).reduce((s,e)=>s+(e.score||0),0);
+    allScores[name]=entries.reduce((s,e)=>s+(e.score||0),0);
+  });
+  const names=getNames();
+  const renderList=(scores,title,icon)=>{
+    const sorted=Object.entries(scores).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    if(!sorted.length) return `<div class="lb-card"><div class="lb-title">${icon} ${title}</div><div class="empty" style="padding:20px"><div class="empty-icon">🌱</div><p style="font-size:13px">لا يوجد بيانات بعد</p></div></div>`;
+    return `<div class="lb-card">
+      <div class="lb-title">${icon} ${title}</div>
+      ${sorted.map(([name,score],i)=>{
+        const color=COLORS[names.indexOf(name)%COLORS.length]||'#43A047';
+        const isMe=name===currentUser;
+        return `<div class="lb-row" style="${isMe?'background:var(--g3);border-radius:10px;padding:10px 10px;margin:0 -4px':''}">
+          <div class="lb-medal">${MEDALS[i]||'⭐'}</div>
+          <div class="lb-avatar" style="background:${color}">${getInitial(name)}</div>
+          <div class="lb-name">${name}${isMe?' 👈':''}</div>
+          <div style="text-align:left"><div class="lb-score">${score}</div><div class="lb-pts">نقطة</div></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  };
+  document.getElementById('lb-inner').innerHTML=
+    renderList(weekScores,'هذا الأسبوع','🏆')+
+    renderList(allScores,'كل الوقت','🥇');
+}
+
+function renderHist(){
+  const all=getEntries();
+  const mine=(all[currentUser]||[]);
+  const hi=document.getElementById('hist-inner');
+  if(!mine.length){hi.innerHTML='<div class="empty"><div class="empty-icon">📅</div><p>لا يوجد سجل بعد<br>ابدأ اليوم!</p></div>';return;}
+  hi.innerHTML=[...mine].reverse().map(e=>{
+    const s=e.score||0;
+    const sc=s>=60?'hsg':s>=30?'hsa':'hsp';
+    const sportLabel={football:'⚽ كرة',swim:'🏊 سباحة',run:'🏃 جري',bike:'🚴 دراجة',basket:'🏀 سلة',gym:'🏋️ منزلية',other:'🎯 رياضة',none:''}[e.sportType||'none']||'';
+    return `<div class="hist-card">
+      <div class="hc-top">
+        <span class="hc-score ${sc}">${s} ⭐</span>
+        <span class="hc-date">${e.date}</span>
+      </div>
+      <div class="hc-stats">
+        <span class="hc-stat">🕌 ${e.prayers||0}/5</span>
+        <span class="hc-stat">${MOODS[e.mood||3]} مزاج</span>
+        <span class="hc-stat">📱 ${e.screen||0}س</span>
+        ${sportLabel?`<span class="hc-stat">${sportLabel}</span>`:''}
+      </div>
+      ${e.best?`<div class="hc-note">✨ ${e.best}</div>`:''}
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
